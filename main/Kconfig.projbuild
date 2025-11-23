@@ -1,0 +1,109 @@
+menu "Den Server Configuration"
+
+    choice ESP_WIFI_MODE
+        prompt "WiFi mode selection"
+        default ESP_WIFI_AP
+        help
+            Select connection mode for server: Access Point (AP) or Station (STA).
+        config ESP_WIFI_AP
+            bool "Access Point (Wait for clients to connect)"
+        config ESP_WIFI_STA
+            bool "Station (Connect to existing AP)"
+    endchoice
+
+    config ESP_WIFI_SSID
+        string "WiFi SSID"
+        default "esp-server"
+        help
+            SSID (network name) for the server to connect to or for access point.
+
+    config ESP_WIFI_PASSWORD
+        string "WiFi Password"
+        default "MyP@$$w0rd"
+        help
+            WiFi password (WPA or WPA2) for the server to use (AP or STA).
+
+    choice ESP_WIFI_SAE_MODE
+        prompt "WPA3 SAE mode selection"
+        depends on ESP_WIFI_STA
+        default ESP_WIFI_STATION_WPA3_SAE_PWE_BOTH
+        help
+            Select mode for SAE as Hunt and Peck, H2E or both.
+        config ESP_WIFI_STATION_WPA3_SAE_PWE_HUNT_AND_PECK
+            bool "HUNT AND PECK"
+        config ESP_WIFI_STATION_WPA3_SAE_PWE_HASH_TO_ELEMENT
+            bool "H2E"
+            depends on ESP_WIFI_ENABLE_SAE_H2E
+        config ESP_WIFI_STATION_WPA3_SAE_PWE_BOTH
+            bool "BOTH"
+            depends on ESP_WIFI_ENABLE_SAE_H2E
+    endchoice
+
+    config ESP_WIFI_PW_ID
+        string "PASSWORD IDENTIFIER"
+        depends on  ESP_WIFI_STATION_WPA3_SAE_PWE_HASH_TO_ELEMENT|| ESP_WIFI_STATION_WPA3_SAE_PWE_BOTH
+        default ""
+        help
+            password identifier for SAE H2E
+
+    config ESP_WIFI_CHANNEL
+        int "WiFi channel (1-13)"
+        depends on ESP_WIFI_AP
+        default 7
+        help
+            Setup the WiFi Access Point channel.
+
+    config ESP_MAXIMUM_RETRY
+        int "Maximum WiFi connection retry"
+        depends on ESP_WIFI_STA
+        default 5
+        help
+            Set the Maximum retry to avoid station reconnecting to the AP unlimited when the AP is really inexistent.
+
+    config ESP_MAXIMUM_CONNECTIONS
+        int "Maximum allowed connections to server WiFi AP"
+        depends on ESP_WIFI_AP
+        default 4
+        help
+            Set the Maximum connection count to the WiFi AP.
+
+    choice ESP_WIFI_SCAN_METHOD
+        prompt "WiFi Scan method"
+        depends on ESP_WIFI_STA
+        default ESP_WIFI_FAST_SCAN
+        help
+            Select the WiFi scan method.
+        config ESP_WIFI_SCAN_FAST
+            bool "Fast scan"
+        config ESP_WIFI_SCAN_ALL
+            bool "All channel scan"
+    endchoice
+
+    choice ESP_WIFI_AUTH_MODE_THRESHOLD
+        prompt "WiFi Scan auth mode threshold"
+        depends on ESP_WIFI_STA
+        default ESP_WIFI_AUTH_WPA2_PSK
+        help
+            The weakest authmode to accept in the scan mode.
+            This value defaults to ESP_WIFI_AUTH_WPA2_PSK in case password is present and ESP_WIFI_AUTH_OPEN is used.
+            Please select ESP_WIFI_AUTH_WEP/ESP_WIFI_AUTH_WPA_PSK in case AP is operating in WEP/WPA mode.
+
+        config ESP_WIFI_AUTH_OPEN
+            bool "OPEN"
+        config ESP_WIFI_AUTH_WEP
+            bool "WEP"
+        config ESP_WIFI_AUTH_WPA_PSK
+            bool "WPA PSK"
+        config ESP_WIFI_AUTH_WPA2_PSK
+            bool "WPA2 PSK"
+        config ESP_WIFI_AUTH_WPA_WPA2_PSK
+            bool "WPA/WPA2 PSK"
+        config ESP_WIFI_AUTH_WPA3_PSK
+            bool "WPA3 PSK"
+        config ESP_WIFI_AUTH_WPA2_WPA3_PSK
+            bool "WPA2/WPA3 PSK"
+        config ESP_WIFI_AUTH_WAPI_PSK
+            bool "WAPI PSK"
+    endchoice
+
+endmenu
